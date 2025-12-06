@@ -1,0 +1,11 @@
+[project]
+name = "data-visualize"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "marimo[recommended,mcp]>=0.18.3",
+    "plotly>=6.5.0",
+    "polars>=1.35.2",
+]
