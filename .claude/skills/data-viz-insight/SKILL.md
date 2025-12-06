@@ -122,31 +122,49 @@ Add cells directly to the marimo file using the Edit tool. Each chart follows th
 
 ```python
 @app.cell
-def _(df):
-    import plotly.express as px
+def _(df, go, pl):
+    import plotly.graph_objects as go
 
     # Group data for visualization
     category_totals = df.group_by("category").agg(
         pl.col("amount").sum().alias("total")
-    )
+    ).sort("total", descending=True)
 
-    # Create chart
-    fig = px.bar(
-        category_totals,
-        x="category",
-        y="total",
+    # Create chart using Graph Objects
+    fig = go.Figure(data=[
+        go.Bar(
+            x=category_totals["category"].to_list(),
+            y=category_totals["total"].to_list(),
+            marker=dict(
+                color=category_totals["total"].to_list(),
+                colorscale='Blues',
+                showscale=False
+            )
+        )
+    ])
+    fig.update_layout(
         title="Spending by Category",
-        labels={"total": "Total Amount (TWD)", "category": "Category"}
+        xaxis_title="Category",
+        yaxis_title="Total Amount (TWD)",
+        showlegend=False
     )
     return fig
 ```
 
 **Cell guidelines:**
-- Import plotly in the cell that uses it
+- **ALWAYS use Plotly Graph Objects (`plotly.graph_objects`), NOT Plotly Express**
+- Import `go` from plotly.graph_objects in the imports cell
 - Reference data from previous cells (e.g., `df`)
+- Convert Polars columns to lists using `.to_list()` before passing to plotly
 - Return the figure object
-- Use descriptive titles and axis labels
+- Use descriptive titles and axis labels with `update_layout()`
 - One visualization per cell for reactivity
+
+**Why Graph Objects over Express:**
+- No numpy dependency required
+- More control over chart customization
+- Explicit data handling with `.to_list()`
+- Better performance with Polars DataFrames
 
 #### Writing Conclusions
 

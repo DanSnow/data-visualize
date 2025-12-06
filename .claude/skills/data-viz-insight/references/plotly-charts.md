@@ -1,6 +1,49 @@
 # Plotly Chart Selection Guide
 
-Complete reference for creating interactive visualizations with Plotly Express and Graph Objects.
+Complete reference for creating interactive visualizations with Plotly Graph Objects.
+
+**IMPORTANT:** Always use Plotly Graph Objects (`plotly.graph_objects`) instead of Plotly Express. Graph Objects provides more control, doesn't require numpy, and works better with Polars DataFrames.
+
+## Quick Start: Graph Objects Essentials
+
+### Why Graph Objects over Express?
+1. **No numpy dependency** - Works without additional dependencies
+2. **Better Polars integration** - Use `.to_list()` for explicit data conversion
+3. **More control** - Fine-grained customization of every chart element
+4. **Better performance** - Direct data handling without intermediate conversions
+
+### Key Patterns
+
+**Data conversion from Polars:**
+```python
+import plotly.graph_objects as go
+
+# Convert Polars columns to lists
+x_data = df["category"].to_list()
+y_data = df["value"].to_list()
+```
+
+**Basic chart structure:**
+```python
+fig = go.Figure(data=[
+    go.Bar(x=x_data, y=y_data)  # Chart type: Bar, Scatter, Line, etc.
+])
+fig.update_layout(
+    title="Chart Title",
+    xaxis_title="X Axis Label",
+    yaxis_title="Y Axis Label"
+)
+fig  # Return or display
+```
+
+**Color customization:**
+```python
+marker=dict(
+    color=values,              # Color by value
+    colorscale='Blues',        # Color scheme: Blues, Reds, Greens, Viridis, etc.
+    showscale=False           # Hide color scale legend
+)
+```
 
 ## Table of Contents
 
@@ -21,27 +64,42 @@ Complete reference for creating interactive visualizations with Plotly Express a
 
 ### Simple Bar Chart
 ```python
-import plotly.express as px
+import plotly.graph_objects as go
 
-fig = px.bar(
-    df,
-    x="category",
-    y="value",
-    title="Values by Category"
+# Prepare data from Polars DataFrame
+categories = df["category"].to_list()
+values = df["value"].to_list()
+
+fig = go.Figure(data=[
+    go.Bar(
+        x=categories,
+        y=values
+    )
+])
+fig.update_layout(
+    title="Values by Category",
+    xaxis_title="Category",
+    yaxis_title="Value"
 )
-fig.show()
+fig
 ```
 
 ### Horizontal Bar Chart
 ```python
 # Better for long category names
-fig = px.bar(
-    df,
-    x="value",
-    y="category",
-    orientation='h',
-    title="Horizontal Comparison"
+fig = go.Figure(data=[
+    go.Bar(
+        y=df["category"].to_list(),
+        x=df["value"].to_list(),
+        orientation='h'
+    )
+])
+fig.update_layout(
+    title="Horizontal Comparison",
+    xaxis_title="Value",
+    yaxis_title="Category"
 )
+fig
 ```
 
 ### Grouped Bar Chart
@@ -88,27 +146,41 @@ fig = px.bar(
 
 ### Simple Line Chart
 ```python
-fig = px.line(
-    df,
-    x="date",
-    y="value",
-    title="Trend Over Time"
+fig = go.Figure()
+fig.add_trace(go.Scatter(
+    x=df["date"].to_list(),
+    y=df["value"].to_list(),
+    mode='lines',
+    name='Value'
+))
+fig.update_layout(
+    title="Trend Over Time",
+    xaxis_title="Date",
+    yaxis_title="Value"
 )
-```
-
-### Multiple Lines
-```python
-# Compare multiple series
-fig = px.line(
-    df,
-    x="date",
-    y="metric",
-    color="category",  # Creates separate lines
-    title="Multi-Series Comparison"
-)
+fig
 ```
 
 ### Line with Markers
+```python
+fig = go.Figure()
+fig.add_trace(go.Scatter(
+    x=df["date"].to_list(),
+    y=df["value"].to_list(),
+    mode='lines+markers',
+    line=dict(color='#ff6b6b', width=3),
+    marker=dict(size=8)
+))
+fig.update_layout(
+    title="Trend Over Time",
+    xaxis_title="Date",
+    yaxis_title="Value",
+    showlegend=False
+)
+fig
+```
+
+### Multiple Lines
 ```python
 fig = px.line(
     df,

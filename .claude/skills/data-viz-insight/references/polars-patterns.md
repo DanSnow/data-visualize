@@ -134,24 +134,28 @@ df.select([
 # Unique value count
 unique_count = df.select("category").unique().height
 
-# Value counts
-value_counts = df.group_by("category").count()
+# Value counts using pl.len() (preferred over deprecated pl.count())
+value_counts = df.group_by("category").agg(
+    pl.len().alias("count")
+)
 
 # Sorted value counts
 value_counts = (
     df.group_by("category")
-    .count()
+    .agg(pl.len().alias("count"))
     .sort("count", descending=True)
 )
 
 # Top N categories
 top_categories = (
     df.group_by("category")
-    .count()
+    .agg(pl.len().alias("count"))
     .sort("count", descending=True)
     .head(10)
 )
 ```
+
+**Note:** `pl.count()` is deprecated as of Polars 0.20.5. Use `pl.len()` instead to count rows in a group.
 
 ### Missing Data Analysis
 ```python
@@ -281,7 +285,7 @@ monthly_category = df.group_by(["year", "month", "category"]).agg(
 summary = df.group_by("category").agg([
     pl.col("amount").sum().alias("total"),
     pl.col("amount").mean().alias("average"),
-    pl.col("amount").count().alias("count"),
+    pl.len().alias("count"),  # Use pl.len() instead of pl.count()
     pl.col("amount").min().alias("min"),
     pl.col("amount").max().alias("max")
 ])
@@ -297,7 +301,7 @@ df.group_by("category").agg([
     pl.col("amount").var(),      # Variance
     pl.col("amount").min(),      # Minimum
     pl.col("amount").max(),      # Maximum
-    pl.col("amount").count(),    # Count
+    pl.len(),                    # Row count (use instead of deprecated pl.count())
     pl.col("amount").n_unique(), # Unique count
     pl.col("amount").first(),    # First value
     pl.col("amount").last()      # Last value
