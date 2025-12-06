@@ -76,3 +76,38 @@ When working with this codebase:
 - `marimo[recommended,mcp]`: Includes recommended extras for enhanced functionality and MCP support
 - `plotly>=6.5.0`: For interactive charts
 - `polars>=1.35.2`: For efficient data manipulation
+
+## Skills
+
+### data-viz-insight
+This project includes a custom skill for interactive data visualization and analysis. The skill is automatically triggered when you ask to visualize data, analyze datasets, or create charts.
+
+**When to use:**
+- Visualizing CSV, Excel, Parquet, or JSON data files
+- Exploring datasets and generating insights
+- Creating interactive charts in marimo notebooks
+- Analyzing data patterns and trends
+
+**Workflow:**
+1. Provide data file path (or the skill will ask for it)
+2. Skill auto-explores the data and shows initial findings
+3. Skill asks what aspects you're interested in exploring
+4. Proposes 3-5 relevant visualizations based on your interests
+5. After approval, creates charts in marimo and writes brief conclusions
+
+**Example usage:**
+- "Visualize the data in 2025_12_06_transaction_export.csv"
+- "Analyze the patterns in my sales data"
+- "Create charts showing trends in the dataset"
+- "Help me understand the distribution of values in data.xlsx"
+
+**Prerequisites:**
+The skill integrates with marimo's MCP server to add visualization cells and retrieve results. Ensure marimo is running with MCP support:
+```bash
+uv run marimo edit main.py --mcp --no-token
+```
+
+The skill uses:
+- **Polars** for fast data manipulation
+- **Plotly** for interactive visualizations
+- **Marimo MCP tools** for notebook integration
